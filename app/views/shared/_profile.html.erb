@@ -1,0 +1,54 @@
+<div class="card shadow-sm rounded p-4 mb-4">
+  <div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+      <h2 class="mb-1"><%= user.email %></h2>
+      <% if user.provider? && service_provider.present? %>
+        <p class="text-muted mb-0">Category: <%= service_provider.category&.name || "Not specified" %></p>
+      <% else %>
+        <p class="text-muted mb-0">Role: <%= user.role.titleize %></p>
+      <% end %>
+    </div>
+
+    <%# Only show edit link if user viewing their own profile %>
+    <% if user == current_user %>
+      <% if user.provider? && service_provider.present? %>
+        <%= link_to "Edit Profile", edit_service_provider_path(service_provider), class: "btn btn-outline-primary" %>
+      <% else %>
+        <%= link_to "Edit Profile", edit_user_profile_path, class: "btn btn-outline-primary" %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <hr>
+
+  <% if user.provider? && service_provider.present? %>
+    <p><strong>Bio:</strong></p>
+    <p><%= service_provider.bio.presence || "No bio provided." %></p>
+
+    <p><strong>Location:</strong> <%= service_provider.location.presence || "Not set" %></p>
+
+    <p><strong>Pricing (per job):</strong> <%= number_to_currency(service_provider.pricing || 0) %></p>
+
+    <p><strong>Availability:</strong></p>
+    <% if user.availabilities.any? %>
+      <ul class="list-group mb-3">
+        <% user.availabilities.each do |slot| %>
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <span><%= slot.start_time.strftime("%B %d, %Y %l:%M %p") %> - <%= slot.end_time.strftime("%l:%M %p") %></span>
+            <%# Optional: add a delete button or other actions here %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="text-muted mb-3">No availability slots added yet.</p>
+    <% end %>
+
+    <%# Add Availability Button %>
+    <div class="d-grid">
+      <%= link_to "Add Availability", new_availability_path, class: "btn btn-success" %>
+    </div>
+
+  <% else %>
+    <p>No additional profile information available.</p>
+  <% end %>
+</div>

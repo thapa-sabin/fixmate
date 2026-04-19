@@ -1,0 +1,70 @@
+<nav class="navbar navbar-expand-lg navbar-light bg-light">
+  <div class="container">
+    <a class="navbar-brand" href="<%= root_path %>">FixMate</a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <%= link_to "Home", root_path, class: "nav-link" %>
+        </li>
+
+        <% if user_signed_in? %>
+          <% if current_user.client? %>
+            <li class="nav-item">
+              <%= link_to "Services", service_providers_path, class: "nav-link" %>
+            </li>
+<!--            <li class="nav-item">-->
+              <%#= link_to "All Providers", service_providers_path, class: "nav-link" %>
+            </li>
+          <% elsif current_user.provider? %>
+            <li class="nav-item">
+              <%= link_to "Services", service_providers_path, class: "nav-link" %>
+            </li>
+          <% elsif current_user.admin? %>
+            <li class="nav-item">
+              <%= link_to "Admin Panel", rails_admin_path, class: "nav-link" %>
+            </li>
+          <% end %>
+        <% end %>
+      </ul>
+
+      <ul class="navbar-nav ms-auto">
+        <% if user_signed_in? %>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="navbarDropdown" role="button"
+               data-bs-toggle="dropdown" aria-expanded="false">
+              <% if current_user.profile_picture.attached? %>
+                <%= image_tag current_user.profile_picture.variant(resize_to_fill: [40, 40]), class: "rounded-circle me-2" %>
+              <% else %>
+                <%= image_tag "default_avatar.png", width: 40, height: 40, class: "rounded-circle me-2" %>
+              <% end %>
+              <span><%= current_user.email %></span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+              <li><%= link_to "View Profile", user_profile_path, class: "dropdown-item" %></li>
+
+              <% if current_user.provider? && current_user.service_provider.present? %>
+                <li><%= link_to "Edit Profile", edit_service_provider_path(current_user.service_provider), class: "dropdown-item" %></li>
+              <% else %>
+                <li><%= link_to "Edit Profile", edit_user_registration_path, class: "dropdown-item" %></li>
+              <% end %>
+
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <%= button_to "Logout", destroy_user_session_path, method: :delete, class: "dropdown-item" %>
+              </li>
+            </ul>
+          </li>
+        <% else %>
+          <li class="nav-item"><%= link_to "Login", new_user_session_path, class: "nav-link" %></li>
+          <li class="nav-item"><%= link_to "Sign Up", new_user_registration_path, class: "nav-link" %></li>
+        <% end %>
+      </ul>
+    </div>
+  </div>
+</nav>

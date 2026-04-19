@@ -1,0 +1,66 @@
+<%= render 'shared/navbar' %>
+
+<div class="container mt-5">
+  <h1 class="mb-4">Welcome, <%= current_user.name || current_user.email %>!</h1>
+
+  <h2 class="mb-3">Upcoming Bookings</h2>
+  <% if @bookings.present? %>
+    <div class="row">
+      <% @bookings.each do |booking| %>
+        <div class="col-md-6 mb-4">
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <h5 class="card-title">
+                <i class="bi bi-person-badge"></i> <%= booking.provider.name %>
+              </h5>
+              <p class="card-text">
+                <i class="bi bi-calendar-event"></i>
+                <%= booking.scheduled_at.strftime('%A, %b %d at %I:%M %p') %>
+              </p>
+              <span class="badge bg-primary"><%= booking.status.titleize %></span>
+
+              <% if booking.cancelable? %>
+                <%= button_to "Cancel", cancel_booking_path(booking), method: :delete,
+                              data: { confirm: "Are you sure you want to cancel this booking?" },
+                              class: "btn btn-sm btn-outline-danger mt-2" %>
+              <% else %>
+                <p class="text-muted mt-2"><small>Too late to cancel</small></p>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="alert alert-info">You have no upcoming bookings.</div>
+  <% end %>
+
+  <h2 class="mb-3 mt-5">Past Bookings</h2>
+  <% past_bookings = current_user.bookings_as_client.where("scheduled_at < ?", Time.current).order(scheduled_at: :desc) %>
+  <% if past_bookings.any? %>
+    <div class="row">
+      <% past_bookings.each do |booking| %>
+        <div class="col-md-6 mb-4">
+          <div class="card border-secondary shadow-sm">
+            <div class="card-body">
+              <h5 class="card-title">
+                <i class="bi bi-person-badge-fill"></i> <%= booking.provider.name %>
+              </h5>
+              <p class="card-text">
+                <i class="bi bi-clock-history"></i>
+                <%= booking.scheduled_at.strftime('%A, %b %d at %I:%M %p') %>
+              </p>
+              <span class="badge bg-secondary"><%= booking.status.titleize %></span>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="alert alert-secondary">No past bookings found.</div>
+  <% end %>
+
+  <div class="mt-4 text-center">
+    <%= link_to "Browse Providers", service_providers_path, class: "btn btn-success btn-lg" %>
+  </div>
+</div>
