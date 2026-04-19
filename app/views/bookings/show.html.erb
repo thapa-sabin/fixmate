@@ -1,0 +1,6 @@
+<h1>Booking Details</h1>
+
+<p><strong>Scheduled At:</strong> <%= @booking.scheduled_at.strftime("%A, %B %d, %Y at %I:%M %p") %></p>
+<p><strong>Provider:</strong> <%= @booking.provider.name || @booking.provider.email %></p>
+<p><strong>Client:</strong> <%= @booking.client.name || @booking.client.email %></p>
+<p><strong>Status:</strong> <%= @booking.status.humanize %></p>
