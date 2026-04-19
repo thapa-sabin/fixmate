@@ -1,0 +1,6 @@
+<%= render "shared/navbar" %>
+<div class="container my-5">
+  <h1 class="text-center mb-4 text-uppercase fw-bold">My Profile</h1>
+
+  <%= render partial: "shared/profile", locals: { user: @user, service_provider: @user.service_provider } %>
+</div>

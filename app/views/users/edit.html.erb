@@ -1,0 +1,81 @@
+<%= render "shared/navbar" %>
+
+<h2 class="text-center mb-4 text-uppercase fw-bold" style="letter-spacing: 0.1em;">
+  Edit Profile
+</h2>
+
+<div class="container">
+  <div class="card shadow-sm rounded p-4 mx-auto" style="max-width: 600px;">
+    <%= form_with(model: @user, url: user_profile_path, method: :patch, local: true, html: { multipart: true }) do |form| %>
+
+      <%# You can add error messages partial here if you have one %>
+      <%# Example: render "shared/error_messages", resource: @user %>
+
+      <div class="mb-3 text-center">
+        <%= form.label :profile_picture, class: "form-label" %><br />
+        <%= form.file_field :profile_picture, class: "form-control" %>
+        <% if @user.profile_picture.attached? %>
+          <div class="mt-3">
+            <%= image_tag @user.profile_picture.variant(resize_to_fill: [120, 120]), class: "rounded-circle" %>
+          </div>
+        <% end %>
+      </div>
+
+      <div class="mb-3">
+        <%= form.label :email, class: "form-label" %>
+        <%= form.email_field :email, autofocus: true, autocomplete: "email", class: "form-control" %>
+      </div>
+
+      <div class="mb-3">
+        <%= form.label :password, "New Password", class: "form-label" %>
+        <small class="text-muted">(leave blank if you don't want to change it)</small>
+        <%= form.password_field :password, autocomplete: "new-password", class: "form-control" %>
+      </div>
+
+      <div class="mb-3">
+        <%= form.label :password_confirmation, "Confirm New Password", class: "form-label" %>
+        <%= form.password_field :password_confirmation, autocomplete: "new-password", class: "form-control" %>
+      </div>
+
+      <%# Add current password field if you want, like in registrations edit %>
+      <div class="mb-4">
+        <%= form.label :current_password, class: "form-label" %>
+        <small class="text-muted">(we need your current password to confirm your changes)</small>
+        <%= form.password_field :current_password, autocomplete: "current-password", class: "form-control" %>
+      </div>
+
+      <% if @user.provider? && @user.service_provider.present? %>
+        <hr class="my-4" />
+        <h2 class="text-uppercase fw-bold text-secondary mb-3" style="letter-spacing: 0.1em;">
+          Service Provider Details
+        </h2>
+
+        <%= fields_for :service_provider, @user.service_provider do |sp_form| %>
+          <div class="mb-3">
+            <%= sp_form.label :bio, class: "form-label fw-semibold" %>
+            <%= sp_form.text_area :bio, rows: 3, class: "form-control" %>
+          </div>
+
+          <div class="mb-3">
+            <%= sp_form.label :location, class: "form-label fw-semibold" %>
+            <%= sp_form.text_field :location, class: "form-control" %>
+          </div>
+
+          <div class="mb-3">
+            <%= sp_form.label :pricing, "Pricing (per job)", class: "form-label fw-semibold" %>
+            <%= sp_form.number_field :pricing, step: 0.01, class: "form-control" %>
+          </div>
+
+          <div class="mb-3">
+            <%= sp_form.label :category_id, "Category", class: "form-label fw-semibold" %>
+            <%= sp_form.collection_select :category_id, Category.all, :id, :name, { prompt: "Select category" }, class: "form-select" %>
+          </div>
+        <% end %>
+      <% end %>
+
+      <div class="mb-3 d-grid">
+        <%= form.submit "Update Profile", class: "btn btn-primary" %>
+      </div>
+    <% end %>
+  </div>
+</div>
