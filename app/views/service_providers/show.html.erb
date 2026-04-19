@@ -1,0 +1,34 @@
+<div class="container mt-5" style="max-width: 720px;">
+  <h1 class="text-center mb-4 text-uppercase fw-bold" style="letter-spacing: 0.1em;">
+    <%= @service_provider.user.name %>'s Profile
+  </h1>
+
+  <p><strong>Bio:</strong> <%= @service_provider.bio.presence || "Not provided" %></p>
+  <p><strong>Location:</strong> <%= @service_provider.location.presence || "Not specified" %></p>
+  <p>
+    <strong>Pricing:</strong>
+    <%= number_to_currency(@service_provider.pricing || 0) %>/job
+    <span class="text-muted fst-italic" style="font-size: 0.9em;">
+      (may vary based on the job)
+    </span>
+  </p>
+
+  <h2 class="mt-5 mb-3 text-uppercase fw-semibold" style="letter-spacing: 0.05em;">
+    Available Time Slots
+  </h2>
+
+  <% if @available_slots.any? %>
+    <div class="list-group">
+      <% @available_slots.each do |slot| %>
+        <div class="list-group-item d-flex justify-content-between align-items-center">
+          <div>
+            <%= slot.start_time.strftime("%A, %b %d %l:%M %p") %> - <%= slot.end_time.strftime("%l:%M %p") %>
+          </div>
+          <%= button_to "Book Now", bookings_path(time_slot_id: slot.id), method: :post, class: "btn btn-primary btn-sm" %>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="text-muted fst-italic">No available time slots at the moment.</p>
+  <% end %>
+</div>

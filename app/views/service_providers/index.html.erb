@@ -1,0 +1,58 @@
+<%= render "shared/navbar" %>
+
+<div class="container py-5" style="max-width: 900px;">
+  <h1 class="text-center mb-4 text-uppercase fw-bold" style="letter-spacing: 0.1em;">
+    All Service Providers
+  </h1>
+
+  <%= form_with url: service_providers_path, method: :get, local: true, class: "mb-5" do |form| %>
+    <div class="row g-3 justify-content-center align-items-center">
+      <div class="col-auto">
+        <%= form.label :category, "Filter by Category:", class: "form-label fw-semibold" %>
+      </div>
+      <div class="col-auto" style="min-width: 180px;">
+        <%= form.select :category,
+                        options_from_collection_for_select(@categories, :id, :name, params[:category]),
+                        { include_blank: "All Categories" },
+                        class: "form-select" %>
+      </div>
+      <div class="col-auto">
+        <%= form.submit "Search", class: "btn btn-primary px-4" %>
+      </div>
+    </div>
+  <% end %>
+
+  <% if @service_providers.any? %>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+      <% @service_providers.each do |provider| %>
+        <div class="col">
+          <div class="card h-100 shadow-sm border-0 hover-shadow">
+            <div class="card-body d-flex flex-column justify-content-between">
+              <h5 class="card-title mb-2">
+                <%= link_to provider.user.name, public_profile_path(provider.user_id), class: "text-decoration-none text-primary" %>
+              </h5>
+              <% if provider.category %>
+                <p class="card-text text-muted small mb-0">
+                  Category: <%= provider.category.name %>
+                </p>
+              <% else %>
+                <p class="card-text text-muted small mb-0 fst-italic">No category specified</p>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="alert alert-info text-center mt-4">
+      No service providers found.
+    </div>
+  <% end %>
+</div>
+
+<style>
+    .hover-shadow:hover {
+        box-shadow: 0 0.5rem 1rem rgb(0 0 0 / 0.15);
+        transition: box-shadow 0.3s ease-in-out;
+    }
+</style>
